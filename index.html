@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="割り勘精算">
   <meta name="theme-color" content="#2563eb">
- 
-  <!-- オリジナルアプリアイコン設定（iOS / Android共通） -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='116' y='88' width='280' height='336' rx='40' fill='none' stroke='%23ffffff' stroke-width='28'/%3E%3Crect x='164' y='140' width='184' height='64' rx='12' fill='%23ffffff'/%3E%3Ccircle cx='188' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='324' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='188' cy='336' r='20' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='336' r='20' fill='%23ffffff'/%3E%3Crect x='304' y='316' width='40' height='40' rx='10' fill='%23fbbf24'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23g)'/%3E%3Crect x='116' y='88' width='280' height='336' rx='40' fill='none' stroke='%23ffffff' stroke-width='28'/%3E%3Crect x='164' y='140' width='184' height='64' rx='12' fill='%23ffffff'/%3E%3Ccircle cx='188' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='324' cy='264' r='20' fill='%23ffffff'/%3E%3Ccircle cx='188' cy='336' r='20' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='336' r='20' fill='%23ffffff'/%3E%3Crect x='304' y='316' width='40' height='40' rx='10' fill='%23fbbf24'/%3E%3C/svg%3E">
+
+  <!-- アプリアイコン用プレースホルダー（読み込み時に高解像度PNGへ自動変換） -->
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -50,6 +50,80 @@
       color: #334155;
     }
   </style>
+  <script>
+    // --- iPhone / Android 対応 高解像度PNGアプリアイコン即時生成 ---
+    (function generateAppIcon() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 1. 背景グラデーション（iOSが自動で角丸にするため全面塗りつぶし）
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#3b82f6');
+        grad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 2. 電卓の外枠（角丸矩形）
+        const drawRoundRect = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        };
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 26;
+        drawRoundRect(116, 86, 280, 340, 42);
+        ctx.stroke();
+
+        // 3. 電卓の液晶画面
+        ctx.fillStyle = '#ffffff';
+        drawRoundRect(160, 134, 192, 68, 14);
+        ctx.fill();
+
+        // 液晶内の「¥」アクセント
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 42px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('¥', 334, 170);
+
+        // 4. 電卓のボタン群
+        const cols = [188, 256, 324];
+        const rows = [262, 336];
+        rows.forEach((cy, rIdx) => {
+          cols.forEach((cx, cIdx) => {
+            if (rIdx === 1 && cIdx === 2) {
+              // 右下のイコールボタンをゴールド強調
+              ctx.fillStyle = '#fbbf24';
+              drawRoundRect(cx - 22, cy - 22, 44, 44, 11);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        });
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const fav = document.getElementById('dynamic-favicon');
+        const apple = document.getElementById('dynamic-apple-icon');
+        if (fav) fav.href = pngUrl;
+        if (apple) apple.href = pngUrl;
+      } catch (e) {
+        console.warn('Icon generation failed:', e);
+      }
+    })();
+  </script>
 </head>
 <body class="min-h-screen pb-16 selection:bg-blue-100 selection:text-blue-900">
 
